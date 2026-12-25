@@ -4,13 +4,12 @@ from pathlib import Path
 import psycopg
 from pgvector.psycopg import register_vector
 from sentence_transformers import SentenceTransformer
-
-DB_URL = "postgresql://plotseek:plotseek@localhost:5433/plotseek"
+from plotseek.config import DB_URL, MODEL_NAME
 
 shows = json.loads(Path("data/processed/shows.json").read_text(encoding="utf-8"))
 
 print("Calcul des vecteurs...")
-model = SentenceTransformer("BAAI/bge-m3")
+model = SentenceTransformer(MODEL_NAME)
 vectors = model.encode([show["summary"] for show in shows], normalize_embeddings=True)
 
 with psycopg.connect(DB_URL) as conn:
