@@ -28,9 +28,16 @@ if question.strip():
 
     for rank, i in enumerate(best, start=1):
         show = shows[i]
-        st.subheader(f"{rank}. {show['name']}")
-        st.caption(f"{', '.join(show['genres'])} · score {scores[i]:.2f}")
-        st.write(show["summary"])
-        st.link_button("Voir sur TVmaze", show["url"])
+        poster, details = st.columns([1, 3])
+
+        with poster:
+            if show["image"]:
+                st.image(show["image"])
+
+        with details:
+            st.subheader(f"{rank}. {show['name']}")
+            st.caption(f"{', '.join(show['genres'])} · score {scores[i]:.2f}")
+            st.write(show["summary"])
+            st.link_button("Voir sur TVmaze", show["url"])
 
 st.caption("Données : [TVmaze](https://www.tvmaze.com), licence CC BY-SA 4.0")

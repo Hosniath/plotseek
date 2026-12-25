@@ -26,6 +26,7 @@ for path in sorted(Path("data/raw").glob("*.json")):
                 "language": show["language"],
                 "genres": show["genres"],
                 "url": show["url"],
+                "image": show["image"]["medium"] if show["image"] else None,
                 "summary": clean_text(show["summary"]),
             })
 
