@@ -8,7 +8,7 @@ import requests
 API_URL = "https://api.tvmaze.com/shows"
 RAW_DIR = Path("data/raw")
 FIRST_PAGE = 200
-LAST_PAGE = 240
+LAST_PAGE = 265
 
 def fetch_page(page: int) -> list:
     response = requests.get(API_URL, params={"page": page}, timeout=10)
