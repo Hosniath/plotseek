@@ -1,27 +1,24 @@
-import json
-from pathlib import Path
-
+import psycopg
+from pgvector.psycopg import register_vector
 from sentence_transformers import SentenceTransformer
 
-MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+DB_URL = "postgresql://plotseek:plotseek@localhost:5433/plotseek"
 
-shows = json.loads(Path("data/processed/shows.json").read_text(encoding="utf-8"))
+model = SentenceTransformer("BAAI/bge-m3")
+question = input("Décris ta série : ")
+vector = model.encode(question, normalize_embeddings=True)
 
-summaries = [show["summary"] for show in shows]
+with psycopg.connect(DB_URL) as conn:
+    register_vector(conn)
+    rows = conn.execute(
+        """
+        SELECT name, 1 - (embedding <=> %s) AS score
+        FROM shows
+        ORDER BY embedding <=> %s
+        LIMIT 5
+        """,
+        (vector, vector),
+    ).fetchall()
 
-print("Préparation....")
-
-model = SentenceTransformer(MODEL_NAME)
-show_vectors = model.encode(summaries, normalize_embeddings= True) 
-
-while True:
-    question = input("\nDécris ta série (Entrée pour quitter) : ").strip()
-    if not question:
-        break
-
-    question_vector = model.encode(question, normalize_embeddings=True)
-    scores = show_vectors @ question_vector
-    best = scores.argsort()[::-1][:5]
-
-    for rank, i in enumerate(best, start=1):
-        print(f"{rank}. {shows[i]['name']} ({shows[i]['language']}) - Score: {scores[i]:.4f}")
+for rank, (name, score) in enumerate(rows, start=1):
+    print(f"{rank}. {name} ({score:.2f})")
