@@ -2,15 +2,10 @@ import html
 import json
 import re
 from pathlib import Path
+from plotseek.text import clean_text
 
 LANGUAGES = ["Korean"]
 OUTPUT = Path("data/processed/shows.json")
-
-
-def clean_text(text):
-    text = re.sub(r"<[^>]+>", " ", text)
-    text = html.unescape(text)
-    return " ".join(text.split())
 
 
 clean_shows = []

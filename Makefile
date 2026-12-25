@@ -21,9 +21,9 @@ stop:
 	docker compose stop
 
 data: db
-	$(PYTHON) -m plotseek.pipeline.extract
-	$(PYTHON) -m plotseek.pipeline.clean
-	$(PYTHON) -m plotseek.pipeline.load
+	$(PYTHON) -m plotseek.pipeline.extract_shows
+	$(PYTHON) -m plotseek.pipeline.clean_shows
+	$(PYTHON) -m plotseek.pipeline.load_shows
 
 search: db
 	$(PYTHON) -m plotseek.search

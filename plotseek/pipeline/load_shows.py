@@ -28,7 +28,7 @@ with psycopg.connect(DB_URL) as conn:
             embedding VECTOR(1024) NOT NULL
         )
     """)
-    conn.execute("TRUNCATE shows")
+    conn.execute("TRUNCATE shows CASCADE")
 
     for show, vector in zip(shows, vectors):
         conn.execute(
